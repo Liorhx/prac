@@ -5,13 +5,15 @@ import Editform from "../components/EditForm";
 const Home = () => {
   const [task, setTask] = useState("");
   const [todos, setTodos] = useState([]);
-  const [showEditFrom, setShowEditForm] = useState(false);
-  const [editTask, setEditTask] = useState("");
+  const [showEditForm, setShowEditForm] = useState(false);
+  const [editTaskId, setEditTaskId] = useState(null);
   const toggleEditForm = (index) => {
-    setShowEditForm(!showEditFrom);
-    console.log("Toggling edit form for index:", todos[index].task);
-    setEditTask(todos[index].task);
-    console.log("Current editTask state:", editTask);
+    setShowEditForm(!showEditForm);
+    console.log("Toggling edit form for index:", todos[index]);
+    if (todos[index]) {
+      setEditTaskId(todos[index]._id);
+    }
+    console.log("Current editTask state:", editTaskId);
   };
   useEffect(() => {
     axios
@@ -66,7 +68,6 @@ const Home = () => {
       .delete(`http://localhost:3000/api/todos/${todos[index]._id}`)
       .then((response) => {
         console.log("Todo deleted:", response.data);
-        setTodos((prevTodos) => prevTodos.filter((_, i) => i !== index));
       })
       .catch((error) => {
         setTodos(previousTodos);
@@ -125,7 +126,14 @@ const Home = () => {
             </button>
           </div>
         </form>
-        {showEditFrom && <Editform editForm={editTask} />}
+        {showEditForm && (
+          <Editform
+            editForm={editTaskId}
+            setEditForm={setEditTaskId}
+            setTodos={setTodos}
+            todos={todos}
+          />
+        )}
         <ul className="divide-y divide-gray-200 px-4">
           {todos.map((todo, index) => {
             return (
