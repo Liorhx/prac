@@ -7,13 +7,15 @@ const Home = () => {
   const [todos, setTodos] = useState([]);
   const [showEditForm, setShowEditForm] = useState(false);
   const [editTaskId, setEditTaskId] = useState(null);
+
   const toggleEditForm = (index) => {
     setShowEditForm(!showEditForm);
-    console.log("Toggling edit form for index:", todos[index]);
+    console.log("Toggling edit form for todos index:", todos[index]._id);
     if (todos[index]) {
-      setEditTaskId(todos[index]._id);
+      setEditTaskId(index);
+    } else {
+      console.error("No todo found at index:", index);
     }
-    console.log("Current editTask state:", editTaskId);
   };
   useEffect(() => {
     axios
@@ -26,37 +28,24 @@ const Home = () => {
         console.error("Error fetching todos:", error);
       });
   }, []);
-  const editTodo = (index) => {
-    axios
-      .put(`http://localhost:3000/api/todos/${todos[index]._id}`, {
-        task: "Updated Task",
-      })
-      .then((response) => {
-        console.log("Todo updated:", response.data);
-        setTodos((prevTodos) =>
-          prevTodos.map((todo, i) =>
-            i === index ? { ...todo, task: "Updated Task" } : todo,
-          ),
-        );
-      })
-      .catch((error) => {
-        console.error("Error updating todo:", error);
-      });
-  };
+
   const toggleTodo = (index) => {
+    console.log("Toggling todo:", todos[index]);
+    const previousTodos = [...todos];
+    setTodos((prevTodos) =>
+      prevTodos.map((todo, i) =>
+        i === index ? { ...todo, completed: !todo.complelted } : todo,
+      ),
+    );
     axios
       .put(`http://localhost:3000/api/todos/${todos[index]._id}`, {
         completed: !todos[index].completed,
       })
       .then((response) => {
         console.log("Todo updated:", response.data);
-        setTodos((prevTodos) =>
-          prevTodos.map((todo, i) =>
-            i === index ? { ...todo, completed: !todo.completed } : todo,
-          ),
-        );
       })
       .catch((error) => {
+        setTodos(previousTodos);
         console.error("Error updating todo:", error);
       });
   };

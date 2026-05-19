@@ -1,21 +1,23 @@
 import React from "react";
 import axios from "./../node_modules/axios/lib/axios";
 
-const EditFrom = ({ editForm, setEditForm, setTodos, todos }) => {
-  const updatedTodo = todos.find((todo) => todo._id === editForm._id);
+const EditForm = ({ editForm, setEditForm, setTodos, todos }) => {
+  const selectedTask = todos[editForm];
+  const [task, setTask] = React.useState(selectedTask.task);
+  console.log("EditFrom received editTask:", task);
+  console.log("EditFrom received Id:", selectedTask._id);
 
-  console.log("EditFrom received editTask:", updatedTodo);
   const handleSubmit = (e) => {
     e.preventDefault();
     const previousTodos = [...todos];
     setTodos((prevTodos) =>
       prevTodos.map((todo) =>
-        todo._id === editForm._id ? { ...todo, task: editForm } : todo,
+        todo._id === selectedTask._id ? { ...todo, task: task } : todo,
       ),
     );
     axios
-      .put(`http://localhost:3000/api/todos/${editForm._id}`, {
-        task: editForm,
+      .put(`http://localhost:3000/api/todos/${selectedTask._id}`, {
+        task: task,
       })
       .then((response) => {
         console.log("Todo updated:", response.data);
@@ -41,8 +43,8 @@ const EditFrom = ({ editForm, setEditForm, setTodos, todos }) => {
           class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full px-3 py-2.5 shadow-xs placeholder:text-body"
           placeholder=""
           required
-          value={editForm}
-          onChange={(e) => setEditForm(e.target.value)}
+          value={task}
+          onChange={(e) => setTask(e.target.value)}
         />
         <button
           type="submit"
@@ -55,4 +57,4 @@ const EditFrom = ({ editForm, setEditForm, setTodos, todos }) => {
   );
 };
 
-export default EditFrom;
+export default EditForm;

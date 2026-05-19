@@ -25,8 +25,13 @@ export const createTodo = async (req, res) => {
   }
 };
 export const updateTodo = async (req, res) => {
+  console.log("Updating todo with ID:", req.params.id);
+  console.log("Received task:", req.body.task);
   try {
-    const updatedTodo = await Todo.findByIdAndUpdate(req);
+    const updatedTodo = await Todo.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+    });
+    res.json(updatedTodo);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
